@@ -1,0 +1,26 @@
+# Per-run audit workspace: logs, raw downloads, restricted data, findings.
+# Never commit it. Restricted data (PII, FTI, PHI, CUI) lives under audit/restricted/.
+audit/
+
+# Human-supplied input files and credential notes
+inputs/
+
+# Secrets and local settings
+.env
+.env.*
+*.key
+*.pem
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

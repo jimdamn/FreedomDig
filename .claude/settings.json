@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "deny": [
+      "Write(audit/public/**)",
+      "Edit(audit/public/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(CLAUDE.md)",
+      "Write(CLAUDE.md)",
+      "Edit(schemas/**)",
+      "Write(schemas/**)",
+      "Edit(scripts/**)",
+      "Write(scripts/**)",
+      "Edit(tests/**)",
+      "Write(tests/**)",
+      "Edit(audit/access_manifest.json)",
+      "Write(audit/access_manifest.json)",
+      "Edit(audit/approvals/**)",
+      "Write(audit/approvals/**)",
+      "Edit(audit/budget.json)",
+      "Write(audit/budget.json)",
+      "Edit(audit/ledger/sources.csv)",
+      "Write(audit/ledger/sources.csv)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(env)",
+      "Bash(printenv:*)",
+      "Bash(git push:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|Read|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\" global" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|Read|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/log.py\"" }]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|clear",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/recover.py\"" }]
+      }
+    ]
+  }
+}

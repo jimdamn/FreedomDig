@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hypothesis",
+  "type": "object",
+  "required": [
+    "id",
+    "detector",
+    "rationale",
+    "claim",
+    "entity_keys",
+    "transaction_ids",
+    "tas",
+    "award_ids",
+    "period",
+    "dollars",
+    "evidence_paths",
+    "prior_hit_rate",
+    "prior_hit_rate_source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^H-A[24]-[0-9]{4,}$"
+    },
+    "detector": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "detector folder name; key into audit/detectors/precision.json"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "anomaly",
+        "proposed_category",
+        "scheme_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "anomaly": {
+          "type": "string"
+        },
+        "proposed_category": {
+          "$ref": "#/$defs/category"
+        },
+        "scheme_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "entity_keys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(UEI:[A-Z0-9]{12}|TOK:[a-f0-9]{16,64})$"
+      }
+    },
+    "transaction_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "award_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "period": {
+      "type": "string",
+      "pattern": "^FY[0-9]{4}(Q[1-4])?(-FY[0-9]{4}(Q[1-4])?)?$"
+    },
+    "dollars": {
+      "type": "number",
+      "minimum": 0
+    },
+    "evidence_paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "prior_hit_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "prior_hit_rate_source": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "category": {
+      "enum": [
+        "FRAUD INDICATOR",
+        "IMPROPER PAYMENT",
+        "WASTE",
+        "ABUSE",
+        "POLICY REVIEW"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_note": "Dollar thresholds by date of action. Confirm against the FAR in effect at that date before relying on them.",
+  "periods": [
+    {
+      "from": null,
+      "to": "2025-09-30",
+      "micro_purchase": 10000,
+      "simplified_acquisition": 250000,
+      "tina": 2000000
+    },
+    {
+      "from": "2025-10-01",
+      "to": "2026-06-29",
+      "micro_purchase": 15000,
+      "simplified_acquisition": 350000,
+      "tina": 2500000
+    },
+    {
+      "from": "2026-06-30",
+      "to": null,
+      "micro_purchase": 15000,
+      "simplified_acquisition": 350000,
+      "tina": 10000000
+    }
+  ]
+}

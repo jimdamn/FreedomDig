@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "task_card",
+  "type": "object",
+  "required": [
+    "task_id",
+    "agent",
+    "goal",
+    "inputs",
+    "outputs",
+    "budget",
+    "stop_when"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^T-[0-9]{4,}$"
+    },
+    "agent": {
+      "enum": [
+        "ingest",
+        "detect",
+        "entity",
+        "benchmark",
+        "verify",
+        "report"
+      ]
+    },
+    "sprint": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "detectors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_turns": {
+          "type": "integer"
+        },
+        "max_gb": {
+          "type": "number"
+        }
+      }
+    },
+    "stop_when": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "done",
+        "failed",
+        "stopped"
+      ]
+    },
+    "period": {
+      "type": "string",
+      "pattern": "^FY[0-9]{4}(-FY[0-9]{4})?$",
+      "description": "fiscal years in scope; default the 3 most recent complete FYs"
+    },
+    "id_prefix": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$",
+      "description": "task number; new H-/F- ids are <prefix><3-digit seq> so parallel agents never collide"
+    }
+  }
+}

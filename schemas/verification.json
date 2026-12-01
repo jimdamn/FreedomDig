@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verification",
+  "type": "object",
+  "required": ["hypothesis_id","tests","reasoning","status","confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "hypothesis_id": {"type": "string"},
+    "tests": {"type": "object", "required": ["data","statute","business","prior_work","math"], "additionalProperties": false,
+      "properties": {
+        "data": {"$ref": "#/$defs/r"}, "statute": {"$ref": "#/$defs/r"}, "business": {"$ref": "#/$defs/r"},
+        "prior_work": {"$ref": "#/$defs/r"}, "math": {"$ref": "#/$defs/r"}}},
+    "reasoning": {"type": "object", "required": ["data","statute","business","prior_work","math"],
+      "additionalProperties": {"type": "string", "minLength": 20}},
+    "previously_identified": {"type": "string"},
+    "recomputed_usd": {"type": ["number","null"]},
+    "status": {"enum": ["CONFIRMED","REJECTED","OPEN – NEEDS DATA"]},
+    "final_category": {"enum": ["FRAUD INDICATOR","IMPROPER PAYMENT","WASTE","ABUSE","POLICY REVIEW", null]},
+    "data_needed": {"type": "string"},
+    "confidence": {"type": "integer", "minimum": 0, "maximum": 100}
+  },
+  "$defs": {"r": {"enum": ["PASS","FAIL","UNRESOLVED"]}}
+}
