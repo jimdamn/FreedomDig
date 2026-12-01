@@ -24,3 +24,9 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Website (Cloudflare Workers)
+site/node_modules/
+site/.wrangler/
+site/.dev.vars
+*.sqlite

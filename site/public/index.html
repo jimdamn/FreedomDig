@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreedomDig: Federal Spending Integrity Audit</title>
+  <meta name="description" content="A non-partisan, open-source audit of U.S. federal spending. Every number traced to a public source.">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">FreedomDig</a>
+      <nav><a href="#about">About</a> <a href="#updates">Updates</a> <a href="#petition">Petition</a> <a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Open source · Non-partisan</p>
+        <h1>Follow every federal dollar, in the open.</h1>
+        <p class="lede">FreedomDig is a public, open-source audit of U.S. federal spending. It looks for waste, improper payments and other red flags in government data, and shows its work.</p>
+        <p><a class="button" href="https://github.com/jimdamn/FreedomDig" rel="noopener">View the project on GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="about" class="wrap">
+      <h2>What we do</h2>
+      <p>We analyze public federal spending data (USAspending.gov, Treasury, inspector general and GAO reports) to find patterns worth a closer look. Every number traces to a source anyone can download and check.</p>
+      <ul class="points">
+        <li><strong>Non-partisan.</strong> Party and politics never enter how we find or rank anything.</li>
+        <li><strong>Evidence first.</strong> We report what records show and the pattern they match. We do not accuse anyone; findings go to the proper authorities for review.</li>
+        <li><strong>Independently checked.</strong> Each lead is challenged by a separate review that tries to disprove it before it is reported.</li>
+        <li><strong>Privacy-protecting.</strong> We do not publish personal information about individuals.</li>
+        <li><strong>Open.</strong> Methods, code and rules are public. Anyone can review them or contribute.</li>
+      </ul>
+    </section>
+
+    <section id="updates" class="wrap card">
+      <h2>Get updates</h2>
+      <p>Hear when we publish findings or reach milestones. Occasional emails only. Unsubscribe any time.</p>
+      <form id="subscribe-form" novalidate>
+        <label for="sub-email">Email address</label>
+        <input id="sub-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label class="check"><input name="consent" type="checkbox" required> I want to receive email updates from FreedomDig.</label>
+        <div class="turnstile" data-action="subscribe"></div>
+        <button type="submit">Sign up</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="petition" class="wrap card">
+      <h2>Sign the petition</h2>
+      <blockquote class="petition-text">
+        <!-- PLACEHOLDER: replace with the final petition text before launch. -->
+        We, the undersigned residents of the United States, call on Congress and federal agencies to make spending data complete, timely and searchable, and to act on independent findings of waste and improper payments.
+      </blockquote>
+      <p class="count" id="sig-count" aria-live="polite"></p>
+      <form id="sign-form" novalidate>
+        <div class="row">
+          <div class="field initial">
+            <label for="sig-initial">First initial</label>
+            <input id="sig-initial" name="first_initial" maxlength="1" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="sig-last">Last name</label>
+            <input id="sig-last" name="last_name" maxlength="50" autocomplete="family-name" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="sig-city">Hometown (U.S. city or town)</label>
+            <input id="sig-city" name="city" maxlength="60" autocomplete="address-level2" required>
+          </div>
+          <div class="field state">
+            <label for="sig-state">State</label>
+            <select id="sig-state" name="state" autocomplete="address-level1" required>
+              <option value="">Select</option>
+              <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option>
+              <option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option>
+              <option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option>
+              <option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option>
+              <option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option>
+              <option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option>
+              <option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option>
+              <option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option>
+              <option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option>
+              <option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option>
+              <option>WY</option>
+            </select>
+          </div>
+        </div>
+        <label for="sig-email">Email address <span class="hint">(identifies your signature; one per email; never shown publicly)</span></label>
+        <input id="sig-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label class="check"><input name="updates" type="checkbox"> Also send me email updates.</label>
+        <div class="turnstile" data-action="sign"></div>
+        <button type="submit">Sign the petition</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p><a href="/privacy.html">Privacy</a> · <a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a> · Open source under the MIT License</p>
+  </footer>
+</body>
+</html>
