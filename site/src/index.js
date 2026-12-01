@@ -158,6 +158,22 @@ async function sign(request, env) {
   return json(200, { ok: true, message: "Thank you for signing. Each email address counts once." });
 }
 
+// The agents' rulebook, loaded live from the repository so the page always matches it. Cached at the edge.
+const RULEBOOK_MAX = 65536;
+async function rulebook(env) {
+  const resp = await fetch(env.RULEBOOK_URL, { cf: { cacheTtl: 600, cacheEverything: true } });
+  const len = Number(resp.headers.get("Content-Length") || 0);
+  if (!resp.ok || len > RULEBOOK_MAX) {
+    log("rulebook_fetch_failed", { status: resp.status, len });
+    return json(502, { error: "Rulebook unavailable." });
+  }
+  const text = await resp.text(); // bounded: Content-Length checked above, re-checked here
+  if (text.length > RULEBOOK_MAX) return json(502, { error: "Rulebook unavailable." });
+  return withHeaders(new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" },
+  }));
+}
+
 async function petitionCount(env) {
   const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM signatures").first();
   return withHeaders(new Response(JSON.stringify({ count: row ? row.n : 0 }), {
@@ -174,6 +190,8 @@ export default {
         switch (route) {
           case "GET /api/config":
             return json(200, { turnstileSiteKey: env.TURNSTILE_SITE_KEY });
+          case "GET /api/rulebook":
+            return await rulebook(env);
           case "GET /api/petition/count":
             return await petitionCount(env);
           case "POST /api/subscribe":

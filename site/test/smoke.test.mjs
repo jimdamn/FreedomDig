@@ -5,7 +5,7 @@ import worker from "../src/index.js";
 
 const ORIGIN = "https://example.org";
 
-function makeEnv({ limited = false, turnstileOk = true } = {}) {
+function makeEnv({ limited = false, turnstileOk = true, rulebookOk = true } = {}) {
   const rows = { subscribers: new Set(), signatures: new Map() };
   const stmt = (sql) => ({
     bind(...args) { this.args = args; return this; },
@@ -16,10 +16,16 @@ function makeEnv({ limited = false, turnstileOk = true } = {}) {
     if (sql.includes("INTO subscribers")) rows.subscribers.add(args[0]);
     else if (sql.includes("INTO signatures") && !rows.signatures.has(args[0])) rows.signatures.set(args[0], args);
   }
-  globalThis.fetch = async () => new Response(JSON.stringify({ success: turnstileOk, hostname: "example.org" }));
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("raw.githubusercontent.com")) {
+      return rulebookOk ? new Response("# Rules\n1. Read-only.") : new Response("nope", { status: 404 });
+    }
+    return new Response(JSON.stringify({ success: turnstileOk, hostname: "example.org" }));
+  };
   return {
     rows,
     env: {
+      RULEBOOK_URL: "https://raw.githubusercontent.com/example/repo/main/CLAUDE.md",
       TURNSTILE_SECRET: "test",
       TURNSTILE_SITE_KEY: "site",
       EXPECTED_HOSTNAME: "",
@@ -88,6 +94,24 @@ test("subscribe requires consent", async () => {
   assert.equal((await worker.fetch(post("/api/subscribe", { email: "b@example.com", turnstile: "t" }), env, {})).status, 400);
   assert.equal((await worker.fetch(post("/api/subscribe", { email: "b@example.com", consent: true, turnstile: "t" }), env, {})).status, 200);
   assert.ok(rows.subscribers.has("b@example.com"));
+});
+
+test("rulebook is served as plain text with security headers, 502 when unavailable", async () => {
+  const ok = await worker.fetch(new Request(ORIGIN + "/api/rulebook"), makeEnv().env, {});
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get("Content-Type"), /^text\/plain/);
+  assert.ok(ok.headers.get("Content-Security-Policy"));
+  assert.equal(await ok.text(), "# Rules\n1. Read-only.");
+  const bad = await worker.fetch(new Request(ORIGIN + "/api/rulebook"), makeEnv({ rulebookOk: false }).env, {});
+  assert.equal(bad.status, 502);
+});
+
+test("home page has full state names with 51 two-letter values", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const values = [...html.matchAll(/<option value="([A-Z]{2})">([A-Za-z ]{4,})<\/option>/g)];
+  assert.equal(values.length, 51);
+  assert.ok(!/<script>/.test(html), "no inline scripts (CSP)");
 });
 
 test("count endpoint and unknown API route", async () => {

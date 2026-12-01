@@ -30,7 +30,9 @@
     // Public Turnstile site key. The default is Cloudflare's always-pass TEST key; replace before launch.
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     // Hostname Turnstile must report. Leave empty in dev; set to your domain in production.
-    "EXPECTED_HOSTNAME": ""
+    "EXPECTED_HOSTNAME": "",
+    // Rulebook shown on the home page. Forks: point this at your own repository.
+    "RULEBOOK_URL": "https://raw.githubusercontent.com/jimdamn/FreedomDig/main/CLAUDE.md"
   },
   // Secret (never in this file): npx wrangler secret put TURNSTILE_SECRET
 

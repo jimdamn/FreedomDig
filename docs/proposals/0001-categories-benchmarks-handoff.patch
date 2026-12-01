@@ -1,0 +1,389 @@
+diff --git a/.claude/agents/benchmark.md b/.claude/agents/benchmark.md
+index 1059ac8..059fcae 100644
+--- a/.claude/agents/benchmark.md
++++ b/.claude/agents/benchmark.md
+@@ -21,6 +21,7 @@ Compare the unit costs or costs per outcome named on your task card (`audit/task
+ 
+ ## Method
+ - Every benchmark comes from a source retrieved with `scripts/fetch.py` and hashed in the ledger, or is a `REPORTED` official figure cited with document ID, page and date. WebSearch only locates sources.
++- Cite only benchmarks approved in `audit/approvals/benchmarks.json`, with the same metric and value. To propose a new one, write it in registry format (without `approved_by`/`approved_on`) to `audit/work/benchmark/<task_id>/benchmark-proposals.json`, log the gap, and stop that comparison. Only the human approves benchmarks.
+ - Compare like with like: same item (PSC × NAICS), period and quantity band. Record why the comparison is fair and the strongest reason it might not be.
+ - Use `scripts/stats.py robust-z` for price outliers within cells of at least 30 awards, then `bh` at q = 0.05.
+ - Write `audit/hypotheses/H-A4-<id_prefix><seq>.json` (card's `id_prefix` + 3-digit sequence) matching `schemas/hypothesis.json`. A cost-per-outcome gap with no broken rule is proposed as `POLICY REVIEW` and worded as analysis.
+diff --git a/.claude/skills/definitions/SKILL.md b/.claude/skills/definitions/SKILL.md
+index 43f9ce3..d19cdf6 100644
+--- a/.claude/skills/definitions/SKILL.md
++++ b/.claude/skills/definitions/SKILL.md
+@@ -15,6 +15,8 @@ Each finding gets exactly one category. Definitions follow GAO (2024 Yellow Book
+ | `ABUSE` | Behavior "deficient or improper when compared with behavior that a prudent person would consider reasonable and necessary" (GAO): sole-source chains, conflicts of interest, pass-through markups | A disclosed relationship or award pattern + the specific rule or norm it strains |
+ | `POLICY REVIEW` | Cost per outcome far worse than credible alternatives. A policy question, not misconduct | A sourced cost-per-outcome comparison, labeled as analysis |
+ 
++**Yardsticks (hard rule 12).** POLICY REVIEW, and WASTE based on a cost comparison, carry a `benchmark` block citing a `benchmark_id` approved in `audit/approvals/benchmarks.json` (metric and value must match). WASTE based on duplication carries `duplication_ref` (report ID, page, date). The schema and `validate.py` enforce both.
++
+ **Materiality.** Not promoted if exposure is under $1M per year **and** under 1% of program outlays. `FRAUD INDICATOR` is promoted at any size.
+ 
+ **Wording.** Fraud requires intent, which only investigators and courts establish. Write "Records show X. X matches pattern Y. Referred for review." Never "committed fraud", "stole", "is corrupt".
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 8060831..05f91f6 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -8,17 +8,19 @@ Non-partisan forensic audit of U.S. federal spending. One wrong accusation costs
+ 3. **No fabrication.** Every number, name, date and citation traces to a source hashed in `audit/ledger/sources.csv`. Label every number `VERIFIED` (from source records, query saved), `ESTIMATED` (probability sample only, never extrapolated from detector-selected records) or `REPORTED` (official source: doc ID, page, date). Otherwise write `DATA GAP` and name the source that would close it.
+ 4. **Reproducible retrieval.** Fetch only with `python scripts/fetch.py`. Web search and WebFetch find sources; they are never evidence. Credentials stay in env vars, never in files, logs or replies. Hash every `inputs/` file into the ledger before use.
+ 5. **No assumed access.** Use only sources confirmed in `audit/access_manifest.json`. Log failures, redactions and incomplete data as gaps; never fill a gap with a guess.
+-6. **Indicators, not verdicts.** Use only the five categories in `definitions`. Never say a named party "committed fraud", "stole" or "is corrupt". Write: "Records show X. X matches pattern Y. Referred for review."
++6. **Indicators, not verdicts.** Use only FRAUD INDICATOR, IMPROPER PAYMENT, WASTE, ABUSE or POLICY REVIEW (defined in the `definitions` skill; schemas reject any other label). Never say a named party "committed fraud", "stole" or "is corrupt". Write: "Records show X. X matches pattern Y. Referred for review."
+ 7. **Protect individuals.** PII, federal tax info, PHI/beneficiary IDs, Privacy Act records, CUI and classified data stay in `audit/restricted/` (encrypted). Elsewhere cite them only by path and record ID; individual NPIs, sole proprietors and possible-SSN EINs only as HMAC tokens. Suppress counts 1–10, with complementary suppression. Pull only needed fields. Details: `privacy` skill.
+ 8. **Protect investigations.** Entity-naming `FRAUD INDICATOR` / `IMPROPER PAYMENT` findings stay in `audit/restricted/findings/` until the human records referral sent, OIG clearance (or hold date passed), legal review and the entity's chance to comment in `audit/approvals/clearances.json`.
+ 9. **Classified budgets are out of scope.** Never estimate, infer or reconstruct them. Record the public top-line only, marked `OUT OF SCOPE – CLASSIFIED`.
+ 10. **Politically blind.** Party, administration and member identity never enter detection, scoring or ranking. Ignore a source's political framing; use its data. Lobbying and campaign context only after verification, as disclosed FEC/LDA fact, never motive.
+ 11. **No double counting.** Each dollar of exposure belongs to exactly one finding.
++12. **Approved yardsticks.** Every POLICY REVIEW lead, and every WASTE lead based on a cost comparison, cites a benchmark the human approved in `audit/approvals/benchmarks.json`. A WASTE lead based on duplication cites the documented duplication instead. Agents propose benchmarks; only the human approves them.
+ 
+ **Stop and report** (to the lead; the lead to the human) if continuing would break a rule, restricted data appears outside `restricted/`, there is a threat to life or safety, a budget cap reaches 80%, or three tasks in a row fail on the same source or method.
+ 
+ ## Working style
+ - **State lives in files.** The lead reads `audit/STATE.md` first in every session and after every summary.
++- **Only the lead launches agents**, one per task card (`audit/tasks/T-XXXX.json`). Agents cannot launch agents; the guard refuses launches without a card or at 80% budget.
+ - **Read only the inputs on your task card** (`audit/tasks/T-XXXX.json`). Open a skill only when your step needs it.
+ - **Workpapers** record preparer, query file, input and output hashes.
+ - **Reply in 100 words or fewer:** paths written, counts, blockers.
+diff --git a/schemas/benchmark_registry.json b/schemas/benchmark_registry.json
+new file mode 100644
+index 0000000..9f53c59
+--- /dev/null
++++ b/schemas/benchmark_registry.json
+@@ -0,0 +1,107 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "benchmark_registry",
++  "description": "Human-approved benchmarks. Lives at audit/approvals/benchmarks.json; only the human edits it.",
++  "type": "object",
++  "required": [
++    "benchmarks"
++  ],
++  "additionalProperties": false,
++  "properties": {
++    "benchmarks": {
++      "type": "object",
++      "propertyNames": {
++        "pattern": "^B-[0-9]{3,}$"
++      },
++      "additionalProperties": {
++        "type": "object",
++        "required": [
++          "metric",
++          "unit",
++          "value",
++          "comparator",
++          "comparability",
++          "source",
++          "approved_by",
++          "approved_on"
++        ],
++        "additionalProperties": false,
++        "properties": {
++          "metric": {
++            "type": "string",
++            "minLength": 3
++          },
++          "unit": {
++            "type": "string"
++          },
++          "value": {
++            "type": "number",
++            "exclusiveMinimum": 0
++          },
++          "comparator": {
++            "type": "string",
++            "description": "what the benchmark measures (peer program, GSA price, CBO estimate)"
++          },
++          "comparability": {
++            "type": "string",
++            "minLength": 20,
++            "description": "why it is a fair comparison"
++          },
++          "source": {
++            "oneOf": [
++              {
++                "type": "object",
++                "required": [
++                  "sha256"
++                ],
++                "additionalProperties": false,
++                "properties": {
++                  "sha256": {
++                    "type": "string",
++                    "pattern": "^[a-f0-9]{64}$"
++                  }
++                }
++              },
++              {
++                "type": "object",
++                "required": [
++                  "reported"
++                ],
++                "additionalProperties": false,
++                "properties": {
++                  "reported": {
++                    "type": "object",
++                    "required": [
++                      "doc_id",
++                      "page",
++                      "date"
++                    ],
++                    "additionalProperties": false,
++                    "properties": {
++                      "doc_id": {
++                        "type": "string"
++                      },
++                      "page": {
++                        "type": "string"
++                      },
++                      "date": {
++                        "type": "string"
++                      }
++                    }
++                  }
++                }
++              }
++            ]
++          },
++          "approved_by": {
++            "type": "string"
++          },
++          "approved_on": {
++            "type": "string",
++            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/schemas/hypothesis.json b/schemas/hypothesis.json
+index 964d334..3200ac3 100644
+--- a/schemas/hypothesis.json
++++ b/schemas/hypothesis.json
+@@ -98,8 +98,89 @@
+     },
+     "prior_hit_rate_source": {
+       "type": "string"
++    },
++    "benchmark": {
++      "type": "object",
++      "description": "cost comparison against a human-approved benchmark (audit/approvals/benchmarks.json)",
++      "required": [
++        "benchmark_id",
++        "metric",
++        "subject_value",
++        "benchmark_value"
++      ],
++      "additionalProperties": false,
++      "properties": {
++        "benchmark_id": {
++          "type": "string",
++          "pattern": "^B-[0-9]{3,}$"
++        },
++        "metric": {
++          "type": "string",
++          "minLength": 3
++        },
++        "subject_value": {
++          "type": "number",
++          "minimum": 0
++        },
++        "benchmark_value": {
++          "type": "number",
++          "exclusiveMinimum": 0
++        }
++      }
++    },
++    "duplication_ref": {
++      "type": "string",
++      "minLength": 5,
++      "description": "documented duplication: official report ID, page and date (e.g. a GAO duplication report)"
+     }
+   },
++  "allOf": [
++    {
++      "if": {
++        "properties": {
++          "claim": {
++            "properties": {
++              "proposed_category": {
++                "const": "POLICY REVIEW"
++              }
++            }
++          }
++        }
++      },
++      "then": {
++        "required": [
++          "benchmark"
++        ]
++      }
++    },
++    {
++      "if": {
++        "properties": {
++          "claim": {
++            "properties": {
++              "proposed_category": {
++                "const": "WASTE"
++              }
++            }
++          }
++        }
++      },
++      "then": {
++        "anyOf": [
++          {
++            "required": [
++              "benchmark"
++            ]
++          },
++          {
++            "required": [
++              "duplication_ref"
++            ]
++          }
++        ]
++      }
++    }
++  ],
+   "$defs": {
+     "category": {
+       "enum": [
+diff --git a/scripts/validate.py b/scripts/validate.py
+index 6e1fb58..0bdc366 100644
+--- a/scripts/validate.py
++++ b/scripts/validate.py
+@@ -59,6 +59,33 @@ def cleared(root, fid):
+                 and e.get("legal_review") and e.get("comment_offered"))
+ 
+ 
++def _benchmark_errors(doc, root):
++    """Rule 12: a cited benchmark must be approved by the human, match it, and trace to the ledger."""
++    b = doc.get("benchmark")
++    if not b:
++        return []
++    p = root / "audit" / "approvals" / "benchmarks.json"
++    if not p.exists():
++        return ["benchmark cited but audit/approvals/benchmarks.json does not exist (the human approves benchmarks)"]
++    reg = json.loads(p.read_text(encoding="utf-8"))
++    rschema = json.loads((root / "schemas" / "benchmark_registry.json").read_text(encoding="utf-8"))
++    errs = _schema_errors(reg, rschema)
++    if errs:
++        return ["audit/approvals/benchmarks.json: " + e for e in errs]
++    entry = reg["benchmarks"].get(b["benchmark_id"])
++    if not entry:
++        return [f"benchmark {b['benchmark_id']} is not approved in audit/approvals/benchmarks.json"]
++    out = []
++    if entry["metric"] != b["metric"]:
++        out.append(f"benchmark metric '{b['metric']}' does not match the approved metric '{entry['metric']}'")
++    if abs(entry["value"] - b["benchmark_value"]) > 1e-9 * max(1.0, abs(entry["value"])):
++        out.append("benchmark_value differs from the approved value")
++    sha = entry["source"].get("sha256")
++    if sha and sha not in _ledger(root):
++        out.append(f"approved benchmark source {sha[:12]}... is not in audit/ledger/sources.csv with an existing file")
++    return out
++
++
+ def check(relpath, doc, root):
+     root = Path(root)
+     name = next((s for prefix, s in SCHEMA_FOR.items() if relpath.startswith(prefix)), None)
+@@ -68,6 +95,8 @@ def check(relpath, doc, root):
+     errs = _schema_errors(doc, schema)
+     if errs or not isinstance(doc, dict):
+         return errs
++    if name == "hypothesis.json":
++        errs += _benchmark_errors(doc, root)
+     if name == "finding.json":
+         hashes = _ledger(root)
+         for ev in doc.get("evidence", []):
+diff --git a/tests/test_benchmarks.py b/tests/test_benchmarks.py
+new file mode 100644
+index 0000000..8d9cdca
+--- /dev/null
++++ b/tests/test_benchmarks.py
+@@ -0,0 +1,79 @@
++"""Rule 12: WASTE / POLICY REVIEW leads need an approved yardstick."""
++import unittest
++
++from helpers import TempProject, hypothesis, sha
++import validate
++
++SRC = sha("benchmark source")
++
++
++def registry(source=None, value=120.0):
++    return {"benchmarks": {"B-001": {
++        "metric": "cost per enrollee", "unit": "USD", "value": value, "comparator": "peer state programs",
++        "comparability": "same benefit package and population definition",
++        "source": source or {"reported": {"doc_id": "GAO-26-000000", "page": "14", "date": "2026-01-15"}},
++        "approved_by": "human", "approved_on": "2026-12-01"}}}
++
++
++def hyp(category, **extra):
++    h = hypothesis(1)
++    h["claim"]["proposed_category"] = category
++    h.update(extra)
++    return h
++
++
++BENCH = {"benchmark_id": "B-001", "metric": "cost per enrollee", "subject_value": 410.0, "benchmark_value": 120.0}
++
++
++class BenchmarkRuleTest(unittest.TestCase):
++    def errs(self, tp, doc):
++        return validate.check("audit/hypotheses/H-A4-0001.json", doc, tp.root)
++
++    def test_policy_review_requires_benchmark(self):
++        with TempProject() as tp:
++            self.assertTrue(self.errs(tp, hyp("POLICY REVIEW")))
++
++    def test_waste_needs_benchmark_or_duplication(self):
++        with TempProject() as tp:
++            self.assertTrue(self.errs(tp, hyp("WASTE")))
++            self.assertEqual(self.errs(tp, hyp("WASTE", duplication_ref="GAO-26-000001, p. 9, 2026-03-01")), [])
++
++    def test_other_categories_unaffected(self):
++        with TempProject() as tp:
++            self.assertEqual(self.errs(tp, hyp("IMPROPER PAYMENT")), [])
++
++    def test_unapproved_or_missing_registry(self):
++        with TempProject() as tp:
++            self.assertIn("does not exist", self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH))[0])
++            tp.write("audit/approvals/benchmarks.json", {"benchmarks": {}})
++            self.assertIn("not approved", self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH))[0])
++
++    def test_approved_reported_benchmark_passes(self):
++        with TempProject() as tp:
++            tp.write("audit/approvals/benchmarks.json", registry())
++            self.assertEqual(self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH)), [])
++
++    def test_mismatch_rejected(self):
++        with TempProject() as tp:
++            tp.write("audit/approvals/benchmarks.json", registry(value=90.0))
++            self.assertTrue(self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH)))
++            tp.write("audit/approvals/benchmarks.json", registry())
++            self.assertTrue(self.errs(tp, hyp("POLICY REVIEW", benchmark={**BENCH, "metric": "cost per claim"})))
++
++    def test_hashed_source_must_be_in_ledger(self):
++        with TempProject() as tp:
++            tp.write("audit/approvals/benchmarks.json", registry(source={"sha256": SRC}))
++            self.assertIn("ledger", self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH))[0])
++            tp.ledger(SRC)
++            self.assertEqual(self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH)), [])
++
++    def test_invalid_registry_rejected(self):
++        with TempProject() as tp:
++            bad = registry()
++            del bad["benchmarks"]["B-001"]["comparability"]
++            tp.write("audit/approvals/benchmarks.json", bad)
++            self.assertIn("benchmarks.json", self.errs(tp, hyp("POLICY REVIEW", benchmark=BENCH))[0])
++
++
++if __name__ == "__main__":
++    unittest.main()

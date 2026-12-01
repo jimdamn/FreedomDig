@@ -2,109 +2,177 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FreedomDig: Federal Spending Integrity Audit</title>
-  <meta name="description" content="A non-partisan, open-source audit of U.S. federal spending. Every number traced to a public source.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FreedomDig: Open the Books on Federal Spending</title>
+  <meta name="description" content="A public, open-source audit of U.S. federal spending, run by AI agents under rules anyone can read. Sign the petition to open the books.">
+  <meta name="theme-color" content="#1f4e79">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="/">FreedomDig</a>
-      <nav><a href="#about">About</a> <a href="#updates">Updates</a> <a href="#petition">Petition</a> <a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a></nav>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">FreedomDig</a>
+    <nav aria-label="Sections"><a href="#rules">The prompt</a><a href="#how">How it works</a><a href="#safeguards">Safeguards</a><a href="#involved">Get involved</a><a href="#petition">Petition</a><a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <h1>This is the prompt. Read every word.</h1>
+    <p class="lede">FreedomDig is a public, open-source audit of U.S. federal spending, run by AI agents under rules anyone can read. Below is the exact rulebook every agent loads before it touches a single record, copied straight from the repository. No black box.</p>
+    <div class="ctas">
+      <a class="button" href="https://github.com/jimdamn/FreedomDig/fork" rel="noopener">Fork it and help</a>
+      <a class="button ghost" href="#petition">Sign the petition</a>
     </div>
-  </header>
 
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow">Open source · Non-partisan</p>
-        <h1>Follow every federal dollar, in the open.</h1>
-        <p class="lede">FreedomDig is a public, open-source audit of U.S. federal spending. It looks for waste, improper payments and other red flags in government data, and shows its work.</p>
-        <p><a class="button" href="https://github.com/jimdamn/FreedomDig" rel="noopener">View the project on GitHub</a></p>
+    <div id="rules">
+      <p class="kickoff"><span>The audit session starts with one line:</span><code>Load the orchestrate skill; read audit/STATE.md.</code><span>Everything after that is governed by this file.</span></p>
+      <div class="doc" id="doc">
+        <div class="doc-bar"><strong>CLAUDE.md</strong><span>The agents' rulebook · <a href="https://github.com/jimdamn/FreedomDig/blob/main/CLAUDE.md" rel="noopener">view on GitHub</a></span></div>
+        <pre id="rulebook"><span class="loading">Loading the rulebook from the repository…</span></pre>
+        <button type="button" class="more" id="more">Show the full rulebook</button>
       </div>
-    </section>
+      <noscript><p class="doc-note">Read the rulebook on <a href="https://github.com/jimdamn/FreedomDig/blob/main/CLAUDE.md">GitHub</a>.</p></noscript>
+      <p class="doc-note">Loaded live from the repository and shown unedited. Every change to this file is public in the repository's history, so you can see exactly what the agents were told and when.</p>
+    </div>
+  </section>
 
-    <section id="about" class="wrap">
-      <h2>What we do</h2>
-      <p>We analyze public federal spending data (USAspending.gov, Treasury, inspector general and GAO reports) to find patterns worth a closer look. Every number traces to a source anyone can download and check.</p>
-      <ul class="points">
-        <li><strong>Non-partisan.</strong> Party and politics never enter how we find or rank anything.</li>
-        <li><strong>Evidence first.</strong> We report what records show and the pattern they match. We do not accuse anyone; findings go to the proper authorities for review.</li>
-        <li><strong>Independently checked.</strong> Each lead is challenged by a separate review that tries to disprove it before it is reported.</li>
-        <li><strong>Privacy-protecting.</strong> We do not publish personal information about individuals.</li>
-        <li><strong>Open.</strong> Methods, code and rules are public. Anyone can review them or contribute.</li>
-      </ul>
-    </section>
+  <section class="band wrap" id="status">
+    <dl class="status">
+      <dt>Where we are</dt><dd>Setup. Data sources are being tested; no findings have been published.</dd>
+      <dt>What's next</dt><dd>The first audit sprint, after people review the data sources and budget.</dd>
+    </dl>
+  </section>
 
-    <section id="updates" class="wrap card">
+  <section class="band wrap" id="how">
+    <h2>What runs in the background</h2>
+    <p class="lede">The work is split among six AI agents. Each gets a written task card, can only write to its own folders, and hands results back to a lead agent, which reports to people.</p>
+    <ol class="flow">
+      <li><div class="who">1 · Ingest</div><h3>Pull the records</h3><p>Downloads public spending data (USAspending, Treasury, inspector general and GAO reports) and fingerprints every file so any number can be traced back.</p></li>
+      <li><div class="who">2 · Detect</div><h3>Look for patterns</h3><p>Runs named checks for duplicate payments, split contracts, excluded vendors, shell companies, price outliers and stale obligations. Output is a lead, not a finding.</p></li>
+      <li><div class="who">3 · Entity</div><h3>Know who got paid</h3><p>Resolves companies and their parents, and checks exclusion lists as of the date of each award.</p></li>
+      <li><div class="who">4 · Benchmark</div><h3>Compare costs</h3><p>Compares unit costs and cost per outcome against published benchmarks.</p></li>
+      <li><div class="who">5 · Verify</div><h3>Try to prove it wrong</h3><p>A separate agent, blind to why a lead was flagged, tests it against the source records. Most leads should fail here, and that's the point.</p></li>
+      <li><div class="who">6 · Report</div><h3>Write it up</h3><p>Drafts the report and evidence packets. Anything naming a company is held until people clear it with the proper authorities.</p></li>
+    </ol>
+  </section>
+
+  <section class="band wrap" id="safeguards">
+    <h2>Safeguards</h2>
+    <p class="lede">Rules on paper aren't enough, so the important ones are enforced in code. A guard program checks every action an agent takes and blocks the ones that break the rules.</p>
+    <div class="callout">
+      <h3>Radical transparency, with discipline</h3>
+      <p>Everything about how this audit works is public: the rules, the code, the data sources and every number's origin. What we don't do is publish a company's name next to a red flag before the facts are settled. Findings that name an entity wait until they have been referred to the proper authorities, reviewed by a lawyer, and the company has had a chance to respond. That isn't secrecy. It's what makes a finding stand up when someone tries to knock it down.</p>
+    </div>
+    <div class="guards">
+      <div><h3>Read-only</h3><p>Agents never contact any agency, company or person. Referrals are drafted for people to send.</p></div>
+      <div><h3>Every number has a source</h3><p>Each figure traces to a fingerprinted public file and is labeled verified, estimated or reported. Otherwise it says "data gap."</p></div>
+      <div><h3>Indicators, not accusations</h3><p>Findings describe what records show and the pattern they match. The guard blocks words like "stole" or "committed fraud" from findings and reports.</p></div>
+      <div><h3>Politically blind</h3><p>Party, administration and officeholder never enter how anything is found, scored or ranked.</p></div>
+      <div><h3>Privacy protected</h3><p>Personal data stays encrypted and out of reports. Individuals appear only as anonymous tokens, and small counts are suppressed.</p></div>
+      <div><h3>Investigations protected</h3><p>Nothing naming a company is published until it has been referred, cleared and the company has had a chance to respond.</p></div>
+      <div><h3>Separate jobs, separate access</h3><p>Each agent can only write to its own folders. The one that checks a lead can't see why it was flagged.</p></div>
+      <div><h3>People hold the keys</h3><p>Only people can change the rules, approve data sources or set budgets. Agents stop and report when a rule would be broken.</p></div>
+    </div>
+  </section>
+
+  <section class="band wrap" id="involved">
+    <h2>This belongs to all of us</h2>
+    <div class="involve">
+      <div>
+        <p class="lede">FreedomDig isn't one person's project. It's open source so any American can inspect it, run it, challenge it and make it better.</p>
+        <ul>
+          <li><strong>Add a detector</strong> for a pattern of waste you know from your own field.</li>
+          <li><strong>Connect a data source</strong> we don't use yet.</li>
+          <li><strong>Review the rules.</strong> If a safeguard has a hole, open an issue.</li>
+          <li><strong>Check our work</strong> once findings are published. Every number links to its source.</li>
+          <li><strong>Improve this site,</strong> the docs or the tests.</li>
+        </ul>
+      </div>
+      <div class="steps">
+        <h3>Start in four steps</h3>
+        <ol>
+          <li>Fork the repository on GitHub.</li>
+          <li>Read <code>README.md</code> and <code>CLAUDE.md</code>.</li>
+          <li>Run the tests: <code>python -m unittest discover -s tests</code></li>
+          <li>Open a pull request. Changes to the rules get public review.</li>
+        </ol>
+        <a class="button" href="https://github.com/jimdamn/FreedomDig/fork" rel="noopener">Fork on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap" id="petition">
+    <div class="two">
+      <div class="card">
+        <h2>Open the Books</h2>
+        <div class="petition-text">
+          <p>For decades, Washington has spent our money faster than it can account for it. The Pentagon has failed every financial audit it has ever taken, nine years running. Federal agencies estimate they have made about $3 trillion in improper payments since 2003. That isn't accounting. That's guesswork, with our money.</p>
+          <p>We're done waiting.</p>
+          <p>We, the undersigned citizens of the United States, demand that Congress and every federal agency <strong>open the books</strong>: complete, accurate, machine-readable spending records, released on time, down to every contract, grant and payment.</p>
+          <p>And we won't just read them. <strong>We're sending in AI.</strong></p>
+          <p>Analysis is what modern AI does best. It can work through millions of transactions, trace every dollar from the moment Congress approves it to the final payee, and flag duplicate payments, inflated prices and contracts that go nowhere, in a fraction of the time human review takes. FreedomDig will put that power to work for the public, in the open. Every finding will be tied to its source, independently checked and reviewed by people before it's published.</p>
+          <p><strong>Then we'll fix it.</strong> Once the audit is done, we'll use the same AI to recommend the safeguards and best practices that keep this from happening again.</p>
+          <p class="closer">It's our money. Open the books.</p>
+        </div>
+        <p class="sources">Sources: <a href="https://www.gao.gov/products/gao-26-108694" rel="noopener">GAO-26-108694</a> (improper payments); <a href="https://www.cfo.com/news/pentagon-fails-agency-wide-audit-for-9th-consecutive-year/875036/" rel="noopener">DoD Inspector General FY2026 audit result</a>.</p>
+      </div>
+      <div class="card">
+        <h2>Sign</h2>
+        <p class="count" id="sig-count" aria-live="polite"></p>
+        <form id="sign-form" novalidate>
+          <div class="row">
+            <div class="field initial"><label for="sig-initial">Initial</label><input id="sig-initial" name="first_initial" maxlength="1" autocapitalize="characters" autocomplete="off" required></div>
+            <div class="field"><label for="sig-last">Last name</label><input id="sig-last" name="last_name" maxlength="50" autocapitalize="words" autocomplete="family-name" required></div>
+          </div>
+          <label for="sig-city">Hometown (U.S. city or town)</label>
+          <input id="sig-city" name="city" maxlength="60" autocapitalize="words" autocomplete="address-level2" required>
+          <label for="sig-state">State</label>
+          <select id="sig-state" name="state" autocomplete="address-level1" required>
+            <option value="">Select your state</option>
+            <option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option>
+            <option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option>
+            <option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option>
+            <option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option>
+            <option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option>
+            <option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option>
+            <option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option>
+            <option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option>
+            <option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option>
+            <option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option>
+            <option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option>
+            <option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option>
+            <option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option>
+          </select>
+          <label for="sig-email">Email <span class="hint">(one signature per email; never shown)</span></label>
+          <input id="sig-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
+          <label class="check"><input name="updates" type="checkbox"> Also send me updates.</label>
+          <div class="turnstile" data-action="sign"></div>
+          <button type="submit">Sign the petition</button>
+          <p class="formstatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap narrow" id="updates">
+    <div class="card">
       <h2>Get updates</h2>
-      <p>Hear when we publish findings or reach milestones. Occasional emails only. Unsubscribe any time.</p>
+      <p>Hear when the first audit sprint starts and when findings are published. Occasional emails only.</p>
       <form id="subscribe-form" novalidate>
         <label for="sub-email">Email address</label>
-        <input id="sub-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <input id="sub-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
         <label class="check"><input name="consent" type="checkbox" required> I want to receive email updates from FreedomDig.</label>
         <div class="turnstile" data-action="subscribe"></div>
         <button type="submit">Sign up</button>
-        <p class="status" role="status" aria-live="polite"></p>
+        <p class="formstatus" role="status" aria-live="polite"></p>
       </form>
-    </section>
+    </div>
+  </section>
+</main>
 
-    <section id="petition" class="wrap card">
-      <h2>Sign the petition</h2>
-      <blockquote class="petition-text">
-        <!-- PLACEHOLDER: replace with the final petition text before launch. -->
-        We, the undersigned residents of the United States, call on Congress and federal agencies to make spending data complete, timely and searchable, and to act on independent findings of waste and improper payments.
-      </blockquote>
-      <p class="count" id="sig-count" aria-live="polite"></p>
-      <form id="sign-form" novalidate>
-        <div class="row">
-          <div class="field initial">
-            <label for="sig-initial">First initial</label>
-            <input id="sig-initial" name="first_initial" maxlength="1" autocomplete="off" required>
-          </div>
-          <div class="field">
-            <label for="sig-last">Last name</label>
-            <input id="sig-last" name="last_name" maxlength="50" autocomplete="family-name" required>
-          </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="sig-city">Hometown (U.S. city or town)</label>
-            <input id="sig-city" name="city" maxlength="60" autocomplete="address-level2" required>
-          </div>
-          <div class="field state">
-            <label for="sig-state">State</label>
-            <select id="sig-state" name="state" autocomplete="address-level1" required>
-              <option value="">Select</option>
-              <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option>
-              <option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option>
-              <option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option>
-              <option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option>
-              <option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option>
-              <option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option>
-              <option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option>
-              <option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option>
-              <option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option>
-              <option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option>
-              <option>WY</option>
-            </select>
-          </div>
-        </div>
-        <label for="sig-email">Email address <span class="hint">(identifies your signature; one per email; never shown publicly)</span></label>
-        <input id="sig-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-        <label class="check"><input name="updates" type="checkbox"> Also send me email updates.</label>
-        <div class="turnstile" data-action="sign"></div>
-        <button type="submit">Sign the petition</button>
-        <p class="status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-  </main>
-
-  <footer class="wrap site-footer">
-    <p><a href="/privacy.html">Privacy</a> · <a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a> · Open source under the MIT License</p>
-  </footer>
+<footer class="site-footer"><div class="wrap"><a href="/privacy.html">Privacy</a> · <a href="https://github.com/jimdamn/FreedomDig" rel="noopener">GitHub</a> · Open source under the MIT License · A project for concerned Americans</div></footer>
 </body>
 </html>

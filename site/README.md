@@ -15,6 +15,7 @@ site/
 | Route | Purpose |
 |---|---|
 | `GET /api/config` | Public Turnstile site key |
+| `GET /api/rulebook` | `CLAUDE.md` from `RULEBOOK_URL` (GitHub raw), edge-cached 10 min, 64 KB cap |
 | `GET /api/petition/count` | Signature count (cached 60 s) |
 | `POST /api/subscribe` | `{email, consent, turnstile}` |
 | `POST /api/sign` | `{email, first_initial, last_name, city, state, updates, turnstile}` |
